@@ -22,19 +22,22 @@ skillshare sync --json         # JSON output
 skillshare sync -g             # Force global mode
 ```
 
+With `--json`, each `details` entry carries that target's `warnings` (unmatched include, an exclude that removes every included skill, failed prunes). `sync agents --json` prints `{"agents": [...], "duration": ...}` with one row per agent target in the same shape; `sync --all --json` adds those rows as `agents`. A run that stops before syncing any target gives the reason in a top-level `error`.
+
 Before linking, `sync` adopts the install record of a skill moved by hand (`mv`) when exactly one unchanged copy with that name exists; it never removes a record. `--dry-run` adopts nothing.
 
 In project mode, adoption updates only the moved declared skill's config entry,
 ignore rule and existing lock pin. A stale record without a move leaves those
 files unchanged; unrelated remote installs are not added to the project manifest.
 
-Sync runs every target. A target whose sync fails, or whose own settings are invalid (for example a skills path that is a file), is reported as failed and skipped; the rest still sync and the command exits non-zero. Config-wide problems (source, global `mode`/`target_naming`, `git_root`, extras) still stop sync before any target runs. Under `target_naming: standard`, a skill name must equal its directory name and use at most 64 lowercase letters (any script), digits and single hyphens, with no leading or trailing `-` and no underscores; other skills are warned and skipped. `target_naming: prefixed` (copy mode only; merge or symlink targets fail validation, and `status` and `doctor` flag them before sync, `target list` too for targets under `targets:`, with the fix `mode: copy`) applies the same rules except that `name:` need not match the directory (sync lists such skills), then names each skill inside a tracked repo `<repo>-<name>` (repo folder without `_`, e.g. `mattpocock-skills-prototype`) in both the folder and the copy's `name:`, so same-named skills from different repos both sync; a name already starting with the repo is kept, and prefixed names over 64 characters are skipped. Switching between namings renames managed entries in place; switching away from `prefixed`, a skill whose `name:` differs from its directory is copied again and its old copy pruned.
+Sync runs every target. A target whose sync fails, or whose own settings are invalid (for example a skills path that is a file), is reported as failed and skipped; the rest still sync and the command exits non-zero. Links and copies of skills, agents and extras whose source folder is empty are kept with a warning, because the folder's drive may not be connected: ask the user whether they deleted the files before you delete that folder or sync with `--force` (`sync --force` covers skills only; agents and extras need `sync agents --force` or `sync extras --force`, with the same `-g` or `-p`). Config-wide problems (source, global `mode`/`target_naming`, `git_root`, extras) still stop sync before any target runs. Under `target_naming: standard`, a skill name must equal its directory name and use at most 64 lowercase letters (any script), digits and single hyphens, with no leading or trailing `-` and no underscores; other skills are warned and skipped. Skills that share a name sync under their full path names (`_team-a__ui`, `_team-b__ui`) instead, and a skill at the top of the source keeps its name; if a full path name is itself another skill's name, that skill is warned and skipped. To give each its own name, rename one (its folder and its `name:`) or adjust filters. `target_naming: prefixed` (copy mode only; merge or symlink targets fail validation, and `status` and `doctor` flag them before sync, `target list` too for targets under `targets:`, with the fix `mode: copy`) applies the same rules except that `name:` need not match the directory (sync lists such skills), then names each skill inside a tracked repo `<repo>-<name>` (repo folder without `_`, e.g. `mattpocock-skills-prototype`) in both the folder and the copy's `name:`, so same-named skills from different repos both sync; a name already starting with the repo is kept, and prefixed names over 64 characters are skipped. Switching between namings renames managed entries in place. From `prefixed` to `flat` that includes a skill whose `name:` differs from its directory; `standard` skips such a skill and its copy is pruned.
 
 ### Sync modes (quick reference)
 
 - `merge` (default): per-skill symlinks, preserves local target skills.
 - `copy`: real-file copies with `.skillshare-manifest.json` tracking managed entries.
-- `symlink`: whole target directory symlinked to source.
+- Agents in merge and copy mode: the user's own file, or a live link that leads outside the agents source, on an agent's name is kept and reported as `kept local agents`; only `--force` on agents (`sync agents --force`, `sync --all --force`) replaces it, so ask first. A target with an `extension` overwrites what has the name of its output.
+- `symlink`: whole target directory symlinked to source. Switching a target to it stops with `local edits would be lost` when target files differ from the source. Show the user the named files before running `sync --force`, which keeps the source's version; project skill targets have no backup.
 
 Tracked repositories with `skills/<known-agent>/<skill-path>/SKILL.md` use exact
 agent routing in merge/copy mode only when the same complete suffix occurs beneath
@@ -68,8 +71,10 @@ MCP settings; see [native-agents.md](native-agents.md) and [mcp.md](mcp.md).
 `skillshare sync plugins [name]` is an alias for `plugin sync [name]`.
 It uses native clients to install selected bindings and uninstall deselected ones,
 retaining their definitions. `plugin enable` / `plugin disable` only save selection.
-Plugins are excluded from `sync --all`; ordinary sync flags such as `--force` do
-not apply. See [plugins.md](plugins.md) for compatibility and recovery.
+Plugins are excluded from `sync --all` because plugin sync runs each Agent's native
+installer (network, snapshots, slower, more ways to fail); add `--plugins` to run it
+last (`sync --all --plugins`, no TUI, `plugins` in `--json`). Ordinary sync flags such
+as `--force` do not apply. See [plugins.md](plugins.md) for compatibility and recovery.
 
 ```bash
 skillshare sync plugins --dry-run --json
@@ -83,7 +88,7 @@ Sync non-skill resources (rules, commands, prompts) to arbitrary directories. Su
 ```bash
 skillshare sync extras            # Sync all configured extras
 skillshare sync extras --dry-run  # Preview
-skillshare sync extras --force    # Overwrite conflicts
+skillshare sync extras --force    # Overwrite conflicts; replaced files stay in `backup files`
 ```
 
 Config example:
@@ -124,7 +129,16 @@ skillshare collect -p --json       # Project JSON output
 skillshare collect -p agents --json   # Project agent JSON output
 ```
 
+A skill folder whose name is disabled in the source root's `.skillignore` or `.skillignore.local` is not collected, even with `--force`. The same goes for agents disabled in the agents source's `.agentignore` or `.agentignore.local`.
+
+Exits 1 when a target could not be read (`scan_errors` in JSON, by target) or an item failed to copy (`failed`, by item); everything else is still collected. A failed copy leaves the source unchanged, so fix the cause and rerun.
+
+Even with `--force`, a skill is skipped if its source folder is a group (skills in a folder with no `SKILL.md` of its own), or a skill with nested skills that the target's copy lacks, because replacing it could delete them; rename its folder in the
+target, and the `name:` in its `SKILL.md` to match, to collect it.
+
 ## commit and Git scope
+
+Resolve merge conflicts before `commit` or `push`, even for a dry run. Both leave untracked `.skillignore.local` and `.agentignore.local` files out. Git still includes changes to tracked copies.
 
 `skillshare commit -m "Update resources"` creates a local checkpoint without pushing.
 Global `commit`, `push`, and `pull` use `git_root`: `skills` (default), `agents`,
@@ -151,6 +165,18 @@ commits with the `git rebase -i <commit>` shown in the error and amend them
 before retrying; skillshare never rewrites history automatically. A later
 removal does not erase earlier contents. Removal-only commits remain pushable.
 
+If the user moved a source (skills, agents, extras, or the `mcp.yaml` that `sources.mcp`
+names) from its place in the Git repository to a folder outside it, `commit` and `push` (dry runs included) refuse when committing would delete
+its files from the repository, because other machines would lose them on their next pull.
+Ask the user which they want: move it back, replacing any link at its old
+location, and restore its path in `config.yaml` if it changed; or stop backing it up there
+by running the last two commands in the error. Its `git commit -a` also commits every other
+pending change to tracked files. If a link remains at the old location, `push` would upload
+it, so first add the path the error names to `.gitignore`, without a trailing slash, and run
+the `git rm -r --cached` command it shows. Never swap in another folder: that deletes its
+backup. Otherwise `push` succeeds and warns that it does not back up that source (a moved
+`mcp.yaml` gets no such warning).
+
 **Project mode:** Use `git push` directly on the project repo.
 
 ## pull
@@ -175,7 +201,7 @@ the source; editing a copy target does not. Inspect `diff` before collecting cop
 
 **Cross-machine sync (global):** Machine A: `push` → Machine B: `pull`. `pull` syncs
 only what `git_root` holds. Plugins, hooks and MCP live in `config.yaml`, which no
-scope tracks: run `sync --all` and `sync plugins` after `pull`, re-add plugins from an
+scope tracks: run `sync --all --plugins` after `pull`, re-add plugins from an
 HTTPS source on each machine (imports are not portable), and keep MCP in a
 `sources.mcp` file inside a `root`-scope repository to version it.
 

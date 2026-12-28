@@ -4,32 +4,41 @@
     "skillshare": {
       "source": "github.com/runkids/skillshare/skills/skillshare",
       "type": "github-subdir",
-      "installed_at": "2026-11-01T13:06:48.6757598+05:30",
+      "installed_at": "2026-12-28T11:27:06.9301881+05:30",
       "repo_url": "https://github.com/runkids/skillshare.git",
       "subdir": "skills/skillshare",
-      "version": "956944e",
-      "tree_hash": "1ae2ed94ad4a4a8900d24ceac3973405ecaf99b7",
-      "commit": "956944e0cdfe64f5e7c41e826fa3ad7c2e472604",
+      "version": "c09894a",
+      "tree_hash": "ee52c11d3bbee2c4b5619a0f03e4493763f2fa24",
+      "commit": "c09894a659c7fc7071cc4acff17e1aa25e772fd8",
       "file_hashes": {
-        "SKILL.md": "sha256:04d7c641a0bf07d77225d0c23b3add541b1dc4996348e1b534882ecbbeb945d6",
-        "references/TROUBLESHOOTING.md": "sha256:7e877c80232eb8402ed4172f3d6c2cd2d0a3e9ec86a6095ed02fd8e84de2159d",
-        "references/audit.md": "sha256:a26123059ca1def6afb03aefd13fe0cdff2e6155a0d13ba42d13408d49d0a57a",
-        "references/backup.md": "sha256:05720550514d0633b7033c5fee27b5203901a2afdd584a5237410740f09cb2bf",
-        "references/extras.md": "sha256:b13b5818c792713e846c8a0f5f5e8161e78d14a0ed1a0c3625633860708bd1f7",
-        "references/hooks.md": "sha256:3d7cb61099359c40d8459f0184ab58c4039ddb535d52369374d9d9909d705a73",
-        "references/init.md": "sha256:5f3b49d247f71d378566bb22d0bed02aa3034baa7d1b4ce9e58d9b7b20414590",
-        "references/install.md": "sha256:2bea4e8a0f3c1fdae7394dde84bc692d6eb5333db135dd09ba21b0c62cdb122c",
-        "references/log.md": "sha256:00b27400550c1e3d905044ff3078cb6159897a87839a94875b361e1ae7820f56",
-        "references/mcp.md": "sha256:39a852e14cd93ccbe819cc2571aea9fb8fe09720c116cd4bec009f7de0985c5e",
-        "references/memory-review.md": "sha256:c323689d719356a80ea5d67cc6c67f3fc9fe9d262cd23f39c467d6dafb0c3452",
-        "references/native-agents.md": "sha256:0c835a9400b2731c903a2cb8c70e4ba18a32f02bcd254f5f7079ec732483e73f",
-        "references/plugins.md": "sha256:682128633cf2fd0da78eb577aa89b339cb45aff7ad36a1106500269b63cb82a5",
-        "references/status.md": "sha256:b267a4733be24685f7c341ed9e32e1ffc87926de6bd236ca9c27ed5b53ea8ec9",
-        "references/sync.md": "sha256:8a4e4110979bf86e98b34eb8cad51543447ad87beb2d4a96d7d3c22f57f50321",
-        "references/targets.md": "sha256:834762bd0c83b91384a1d9ebe71725f81cfa5938e034f96cfb820a8a55b70def",
-        "references/trash.md": "sha256:912aef9860223f4b7ab9bd265fdde32cd3b19e47fc49e80bf3967e95d80cbb16",
+        "SKILL.md": "sha256:f3427f382220b69af79e2c48d257e7f2184c3e218022c008534da0b5e9063723",
+        "references/TROUBLESHOOTING.md": "sha256:5e05e7ba062562ed038dd2d2c1cf2514521f54aeb3d97d30d4870224cf968d8a",
+        "references/audit-review.md": "sha256:3df0bfe47f28cd3317e4f7115745136baed75f577d231e76cea8019792799280",
+        "references/audit.md": "sha256:d393e0bea94440126039921302c06481f254588c062d155d8b28f0cb3a428608",
+        "references/backup.md": "sha256:49498546902c82690c03ef4b08666b04aabcdf35f4f297b694fd03c66e1f543a",
+        "references/extras.md": "sha256:3c1d1d888351b3499f582bbc00ff05225583430d1484cfbdaee0f5831e2b6685",
+        "references/hooks.md": "sha256:9005d40dab916b111e3601f554a9e918b36969d1c817bf70b692a498370f52b0",
+        "references/init.md": "sha256:9fc3542ba0f528091f85c507b8baf70c4bb0e2cb2556636f831d98215a75464d",
+        "references/install.md": "sha256:d4902b08887ad0080628f673625b8daf38a701d3035fab07c88bf627b7b71078",
+        "references/log.md": "sha256:dab350edc8c11a630a0b4d382a9f32c0215a7e6331aa6d7bc109c2409c10641e",
+        "references/mcp.md": "sha256:9b79d125cc849726895f1456f64511f3be4108e9286475837d44e954faf4b3fd",
+        "references/memory-review.md": "sha256:7b0fb8ed3de2a591c5c59083e07f01ebeca9e7c3131f579b0e719f409a6b5bbf",
+        "references/native-agents.md": "sha256:300989690e221ffaca5a695f721b63b8b650e4a54c9fcb0a4b9aa417885ede9f",
+        "references/plugins.md": "sha256:2d42b6eeb875825ab26ed9197e69d9273074cf7c74f672815557b1262f364201",
+        "references/status.md": "sha256:5d79b2533ebd8cde66f6d4b850239a2d47e1e5d9017fc210b36e686140a5fb25",
+        "references/sync.md": "sha256:899f228098620f7be19e74ff42c900ec2c65ac85926624995174ca0871181d4b",
+        "references/targets.md": "sha256:1055a5a44f4ae76656208f77264fe3148043e6ceda394933d8e3d004dcea11c5",
+        "references/trash.md": "sha256:4a0d7a797cb8df5d2ae20b9e1d033144ba0fcc56bb49bd32b5805274bc5453c1",
         "scripts/run.sh": "sha256:ce5532a4ab4fc64f3fcc24a6af1775508020bcd0c5c1c3c20e023b65f5ce3131"
       }
     }
-  }
+  },
+  "source_baselines": [
+    {
+      "repo_url": "https://github.com/runkids/skillshare.git",
+      "skills": [
+        "skills/skillshare"
+      ]
+    }
+  ]
 }
